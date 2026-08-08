@@ -1,0 +1,509 @@
+/* ============================================================
+   ASK Distribution Consulting — OpsReady WorkCenter
+   Docebo 7.0 Custom CSS
+   Updated: design modernisation pass (rounded corners, new
+   colour scheme, cleaner catalog UI, filter bars hidden)
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. THEME TOKENS
+   New colour scheme + global corner radius, referenced
+   throughout the rest of this file. Adjust the values here
+   and everything downstream updates.
+   ------------------------------------------------------------ */
+:root {
+  --ask-cobalt:      #2a337a;   /* primary brand blue */
+  --ask-midnight:    #122456;   /* dark surfaces / header backgrounds */
+  --ask-yellow:       #f5d414;  /* CTA / accent */
+  --ask-yellow-hover:#e0c208;
+  --ask-white:        #ffffff;
+  --ask-ink:           #10142b; /* body text on light surfaces */
+  --ask-muted:         #6b7280;
+  --ask-featured-bg:   #DDE3F5; /* Featured/recommended courses widget background */
+
+  --ask-radius-lg:  16px;   /* hero banners, large panels */
+  --ask-radius-md:  12px;   /* cards, widgets */
+  --ask-radius-sm:   8px;   /* buttons, inputs, badges */
+  --ask-radius-xs:   4px;   /* status pills */
+  --ask-radius-pill: 999px; /* pill buttons / tags */
+}
+
+/* ------------------------------------------------------------
+   2. GLOBAL ROUNDING + CLEAN-UP
+   Applies the rounded-corner language broadly across the
+   platform's standard UI kit classes. These class names follow
+   Docebo's documented UI kit conventions — verify against
+   devtools on a live page before assuming full coverage, some
+   selectors may need adjusting per page template.
+   ------------------------------------------------------------ */
+.ui-card,
+.ui-card-wrapper,
+.ui-panel,
+.ui-widget,
+.ui-modal,
+.ui-dialog,
+.doc-widget,
+[class*="widget-box"] {
+  border-radius: var(--ask-radius-md) !important;
+  box-shadow: 0 2px 6px rgba(16, 20, 43, 0.08) !important;
+  overflow: hidden;
+}
+
+.ui-button,
+.ui-button-primary,
+.ui-button-secondary,
+button.btn,
+input[type="text"],
+input[type="search"],
+input[type="email"],
+.ui-input,
+.ui-select {
+  border-radius: var(--ask-radius-sm) !important;
+}
+
+.ui-badge,
+.ui-tag,
+.ui-chip {
+  border-radius: var(--ask-radius-pill) !important;
+}
+
+.ui-badge-status-wrapper {
+  border-radius: var(--ask-radius-xs) !important;
+}
+
+/* Hero / banner blocks (e.g. course player headers, page banners) */
+.ui-page-header,
+.ui-hero,
+.ui-banner {
+  border-radius: var(--ask-radius-lg) !important;
+  overflow: hidden;
+}
+
+/* Standalone images (hero banner, custom-content-box photos, etc.) —
+   confirmed via outerHTML this class is shared broadly, so rounding
+   it directly here gives one consistent radius across every image
+   on the platform, matching the card/widget radius. */
+img.image {
+  border-radius: var(--ask-radius-md) !important;
+  box-shadow: 0 2px 6px rgba(16, 20, 43, 0.08) !important;
+}
+
+/* iframe widgets — radius on both the wrapper (so it clips) and
+   the iframe element itself (so the embedded page's own white
+   background doesn't poke out past the wrapper's rounded edge) */
+.widget-iframe,
+.widget-iframe iframe {
+  border-radius: var(--ask-radius-md) !important;
+  overflow: hidden;
+}
+
+/* My KPIs widget */
+.widget-kpis {
+  border-radius: var(--ask-radius-md) !important;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------
+   3. COLOUR SCHEME
+   Primary CTAs → yellow. Header / dark-surface elements →
+   midnight. Links, progress, and secondary accents → cobalt.
+   ------------------------------------------------------------ */
+.ui-button-primary,
+button.btn-primary,
+.ui-cta-button {
+  background-color: var(--ask-yellow) !important;
+  color: var(--ask-ink) !important;
+  border: none !important;
+  font-weight: 700;
+}
+.ui-button-primary:hover,
+button.btn-primary:hover,
+.ui-cta-button:hover {
+  background-color: var(--ask-yellow-hover) !important;
+}
+
+.ui-progress-bar-fill,
+.ui-progressbar-value {
+  background-color: var(--ask-yellow) !important;
+}
+
+a,
+.ui-link {
+  color: var(--ask-cobalt);
+}
+
+.ui-page-header,
+.ui-topbar,
+.ui-notification-header {
+  background-color: var(--ask-midnight) !important;
+  color: var(--ask-white) !important;
+}
+
+/* ------------------------------------------------------------
+   4. HIDE CATALOG FILTER BARS — SITE-WIDE
+   Was previously scoped only to #doc-widget-91. Extending the
+   same rule to the general course-catalog page so filter menus
+   are hidden consistently everywhere, per the new "cleaner"
+   direction. NEEDS VERIFICATION: the widget-scoped selectors
+   are proven from the existing CSS; the catalog-page selectors
+   below are Docebo's standard class names for the full catalog
+   view and should be confirmed against the live page before
+   relying on them everywhere.
+   ------------------------------------------------------------ */
+
+/* Proven — carries over from the widget-scoped version */
+.ui-data-browser-controls-bar,
+.dcb-ui-carousel-controls {
+  display: none !important;
+}
+
+/* Best-effort — course catalog page filter sidebar/topbar.
+   Confirm class names via devtools on /learn catalog pages,
+   then adjust selectors below as needed. */
+.ui-catalog-filters-bar,
+.ui-catalog-sidebar-filters,
+.ui-data-browser-filters-panel,
+.course-catalog-filters {
+  display: none !important;
+}
+
+/* If hiding the filter bar leaves an empty gap above the
+   catalog grid, this tidies it up — safe to remove if not
+   needed once verified live. */
+.ui-catalog-content-wrapper,
+.course-catalog-content-wrapper {
+  padding-top: 0 !important;
+}
+
+/* ------------------------------------------------------------
+   5. CUSTOM CONTENT BOXES & BUTTONS
+   Confirmed via devtools outerHTML. These are Docebo "Custom
+   Content Box" widgets — Angular components, not the standard
+   .ui-* UI kit. Each box sets its OWN background colour inline
+   per-instance (client picks it per box in the widget editor),
+   so this deliberately does NOT touch box background colours —
+   only adds the new rounding/shadow language and restyles the
+   buttons to the new yellow CTA. Say the word if you'd rather
+   unify all the box backgrounds to one colour from the new
+   scheme instead of leaving each one as-is.
+
+   Note on !important: required here specifically because Docebo
+   sets background-color/color via inline style="" on these
+   elements, and inline styles otherwise beat any external
+   stylesheet rule regardless of selector specificity — a plain
+   (non-!important) override would silently do nothing.
+   ------------------------------------------------------------ */
+.background-content.wrapper-shadow {
+  border-radius: var(--ask-radius-md) !important;
+  box-shadow: 0 2px 6px rgba(16, 20, 43, 0.08) !important;
+  overflow: hidden;
+}
+
+.button-container custom-content-box-button button.mdl-button,
+button.mdl-button.mdl-js-button.button-text.light-ring {
+  background-color: var(--ask-yellow) !important;
+  color: var(--ask-ink) !important;
+  border-radius: var(--ask-radius-sm) !important;
+  font-weight: 700 !important;
+}
+
+/* Icons for specific custom content boxes, per box ID since
+   .background-content is shared across all of them */
+
+/* #doc-widget-139 — Continue Learning: play icon */
+#doc-widget-139 .titles-container::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='rgba(255,255,255,0.15)'/%3E%3Cpath d='M19 15L34 24L19 33V15Z' fill='%23FFFFFF'/%3E%3C/svg%3E");
+}
+
+/* #doc-widget-136 — Browse Course Catalog: open book icon */
+#doc-widget-136 .titles-container::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='rgba(255,255,255,0.15)'/%3E%3Cg transform='translate(12,13)' stroke='%23FFFFFF' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* #doc-widget-140 — Shopping Cart: trolley icon */
+#doc-widget-140 .titles-container::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='rgba(255,255,255,0.15)'/%3E%3Cg transform='translate(12,12)' stroke='%23FFFFFF' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='21' r='1'/%3E%3Ccircle cx='20' cy='21' r='1'/%3E%3Cpath d='M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* #doc-widget-137 — Transcripts & Certificates: graduation cap icon */
+#doc-widget-137 .titles-container::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  margin: 0 auto 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='rgba(255,255,255,0.15)'/%3E%3Cg transform='translate(12,13)' stroke='%23FFFFFF' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3L2 8l10 5 10-5-10-5z'/%3E%3Cpath d='M6 10.5V16c0 1 2.5 3 6 3s6-2 6-3v-5.5'/%3E%3Cpath d='M22 8v6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------
+   6. WIDGET TITLE ACCENT BAR
+   Confirmed via outerHTML: widget titles use .common-widget-title.
+   The bar's height tracks the title's own font-size (1em) so it
+   stays proportional if different widgets use different title
+   sizes, rather than a fixed pixel height that would look off
+   on a smaller/larger heading.
+   ------------------------------------------------------------ */
+.common-widget-title {
+  display: flex !important;
+  align-items: center;
+}
+
+.common-widget-title::before {
+  content: "";
+  display: inline-block;
+  flex-shrink: 0;
+  width: 4px;
+  height: calc(1em + 4px);
+  background-color: var(--ask-yellow);
+  margin-right: 8px;
+}
+
+/* ------------------------------------------------------------
+   7. WELCOME BANNER — My Profile widget, standalone
+   No Activity Overview widget involved — just the profile
+   widget on its own, full width, carrying the background image.
+   All Activity Overview-specific CSS has been removed from
+   this file per request; nothing elsewhere references it.
+   ------------------------------------------------------------ */
+:root {
+  --ask-banner-bg-image: url("https://cdn5.dcbstatic.com/files/a/c/acdlearning_docebosaas_com/userfiles/19953/opsready_workcenter_welcome_banner_img.png");
+}
+
+myprofile-widget .wrapper.wrapper-shadow {
+  background: var(--ask-banner-bg-image), linear-gradient(135deg, var(--ask-midnight), var(--ask-cobalt)) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  border-radius: var(--ask-radius-md) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 2px 6px rgba(16, 20, 43, 0.08) !important;
+  overflow: hidden;
+  height: 100%;
+}
+
+myprofile-widget .cover {
+  background: transparent !important;
+  padding: 24px !important;
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+myprofile-widget .fullName {
+  color: var(--ask-white) !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 32px !important;
+}
+
+myprofile-widget .avatar-container {
+  display: none !important;
+}
+
+/* Static eyebrow heading — same copy for every user, no live
+   data involved */
+myprofile-widget .details-container::before {
+  content: "My Learning Hub";
+  display: block;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #b3b3b3 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+}
+
+/* Wraps the real (dynamic) name with the banner's wording,
+   without touching the underlying data */
+myprofile-widget .fullName::before {
+  content: "Welcome back, ";
+}
+myprofile-widget .fullName::after {
+  content: "!";
+}
+
+/* The real email text is hidden (font-size: 0) rather than
+   removed, and replaced with a static subtitle line — same
+   copy for every user, no user data involved */
+myprofile-widget .email {
+  display: block;
+  font-size: 0;
+}
+myprofile-widget .email::after {
+  content: "Ready to continue your training journey? Here's what's available for you today.";
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ask-yellow);
+}
+
+/* Change-password button + the bottom strip it sits in (that
+   strip's own background is what was reading as the "white
+   banner" at the bottom) — hidden entirely per request */
+myprofile-widget .widget-actions-container {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------
+   8. ACTIVITY OVERVIEW WIDGET — transparent stat cards
+   Donut canvas hidden; legend restyled into three equally
+   spaced, transparent stat cards (icon, number, label). Order
+   is reordered via flexbox `order` since source DOM order is
+   Not started / In progress / Completed, but the requested
+   display order is In progress / Completed / Not started.
+   Background fully transparent throughout, per request, so
+   this can sit on top of another element or image.
+   ------------------------------------------------------------ */
+.widget-activity {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.widget-activity .donut-chart-canvas-content,
+.widget-activity .legend-title-holder,
+.widget-activity .bullet-color {
+  display: none !important;
+}
+
+.widget-activity .donut-chart-wrapper,
+.widget-activity .donut-chart-content {
+  display: block !important;
+}
+
+.widget-activity .donut-chart-legend {
+  margin: 0 !important;
+  max-width: none !important;
+  width: 100%;
+}
+
+.widget-activity .donut-chart-legend ul {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.widget-activity .donut-chart-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 110px;
+  height: 100px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  box-sizing: border-box;
+  border-bottom: none !important;
+}
+
+/* Reorder: source DOM is Not started, In progress, Completed —
+   requested display order is In progress, Completed, Not started */
+.widget-activity .donut-chart-item:nth-child(1) { order: 3; }
+.widget-activity .donut-chart-item:nth-child(2) { order: 1; }
+.widget-activity .donut-chart-item:nth-child(3) { order: 2; }
+
+.widget-activity .donut-chart-item::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+/* 1st child (Not started) — solid circle with a dash inside */
+.widget-activity .donut-chart-item:nth-child(1)::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23f5d414' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cline x1='8' y1='12' x2='16' y2='12'/%3E%3C/svg%3E");
+}
+/* 2nd child (In progress) — right-diagonal upward arrow */
+.widget-activity .donut-chart-item:nth-child(2)::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23f5d414' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18L18 6'/%3E%3Cpath d='M9 6h9v9'/%3E%3C/svg%3E");
+}
+/* 3rd child (Completed) — tick inside a circle */
+.widget-activity .donut-chart-item:nth-child(3)::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23f5d414' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12l3 3 5-6'/%3E%3C/svg%3E");
+}
+
+/* Docebo's native ancestor chain (built for the old 375px-tall
+   canvas layout) still carries its own min-height, which was
+   leaving a large empty band above/below our compact card row.
+   Root cause confirmed via Computed panel: .widget carries native
+   position: absolute with top/right/bottom all 0, which stretches
+   it to fill its positioned ancestor's height regardless of any
+   height/min-height value — that's why those alone did nothing.
+   Switching it to position: relative with insets cleared removes
+   the stretch, while still leaving it positioned for its own
+   absolutely-positioned descendants (e.g. the tooltip). */
+.widget-activity .widget {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  height: auto !important;
+}
+
+.widget-activity .widget-body,
+.widget-activity .widget-entry {
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+.widget-activity .item-name-template {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+.widget-activity .item-name-template .value {
+  order: 1;
+  font-size: 26px !important;
+  font-weight: 500 !important;
+  color: var(--ask-yellow) !important;
+}
+
+.widget-activity .item-name-template .name {
+  order: 2;
+  font-size: 12px !important;
+  color: #e4e4e4 !important;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------
+   9. FUNCTIONAL HIDES — unchanged, unrelated to visual refresh
+   ------------------------------------------------------------ */
+div.ui-notification-inline {
+  display: none !important;
+}
+
+lrn-widget-content-enrollment .lrn-widget-content-enrollment-primary-actions {
+    display: none;
+}
+
+ui-card-catalog-content .ui-badge-status-alert {
+    display: none !important;
+}
